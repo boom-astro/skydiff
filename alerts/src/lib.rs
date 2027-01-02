@@ -71,5 +71,5 @@ pub use stacks::{FEW, RULE, Stacks, THRESHOLD, stack_of};
 pub use store::{Area, History, Object, Point, Source, Store, Stored};
 pub use subtract::{Placed, Quality, Subtracted, Subtraction, Unused};
 pub use telescope::Telescope;
-pub use watch::{Survey, append, date, now, read, send, send_each};
+pub use watch::{STACK, Survey, append, date, now, read, send, send_each};
 pub use zero::Boom;

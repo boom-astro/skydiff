@@ -33,7 +33,7 @@ skydiff-alerts watch PROGRAM FOLDER \
 | `--detectors LIST` | all | Comma-separated detector numbers (`1..=18` for Roman WFI, `1..=10` for JWST NIRCam, `1..=64` for ZTF, `1..=62` for DECam). Useful for partitioning a survey across hosts. |
 | `--near RA,DEC,R` | whole sky | Restrict to images whose centers fall within `R` degrees of `(RA, DEC)`. |
 | `--stacks DAYS,...` | none | Also stack the differences of each place over windows of `DAYS` days, for each length given, and send what they show to the topic `TOPIC_DAYSd`. |
-| `--together N` | `2` | Number of images measured concurrently inside one process (split `RAYON_NUM_THREADS` accordingly). |
+| `--together N` | `2` | Number of images measured concurrently inside one process. They share its threads (`RAYON_NUM_THREADS`). |
 | `--keep GB` | `500` | Disk cache cap for `images/` (oldest unused files are evicted after every visit). |
 | `--boom URL` | `SKYDIFF_BOOM` | DECam only: address of the [BOOM](https://github.com/boom-astro/boom) API whose `Gaia_DR4` or `Gaia_DR3` collection gives the stars for the zero points, such as `http://localhost:4000`. The login comes from `SKYDIFF_BOOM_USER` and `SKYDIFF_BOOM_PASSWORD`. Without a BOOM, or if it does not answer, the public Gaia servers of GAVO and ESA are asked. |
 | `--once` | off | Process everything currently available and exit instead of polling continuously. |
@@ -77,7 +77,7 @@ skydiff-alerts watch PROGRAM FOLDER \
 ## Resource Sizing & Parallelism
 
 - **Memory**: Each Roman `4088 × 4088` SCA `measure` job uses `2.3–4.3 GB` RAM peak.
-- **Threads**: One `measure` job scales well up to ~8–16 Rayon threads (`RAYON_NUM_THREADS=8`). On a 64-core node, the 18 detectors of an exposure at the same time, each a process with `RAYON_NUM_THREADS=8`, take `24–63 s` in sparse fields, `92 s` in the bulge and `176 s` in the LMC.
+- **Threads**: One `measure` job scales well up to ~8–16 Rayon threads (`RAYON_NUM_THREADS=8`). On a 64-core node, the 18 detectors of an exposure at the same time, each a process with `RAYON_NUM_THREADS=8`, take `24–63 s` in sparse fields, `92 s` in the bulge and `176 s` in the LMC. One process with `--together 18` is nearly as fast: on 128 cores of an EPYC 9534 it takes `17–90 s`, and 18 processes `14–77 s`.
 - **Stack size**: `skydiff-alerts` runs inside a `64 MB` main thread stack (`STACK = 64 << 20`) to accommodate deep recursion/stack buffers.
 
 ---

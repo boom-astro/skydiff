@@ -9,6 +9,7 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use apache_avro::types::Value;
 use phot::{separation, unit_vector};
+use rayon::ThreadPoolBuilder;
 use rayon::prelude::*;
 
 use crate::stacks::{Expected, Outlook, QUIET, Running, folders, store_in};
@@ -21,6 +22,8 @@ use crate::{
 const AT_ONCE: usize = 16;
 /// Files copied at the same time before their images' turn. One of DECam takes minutes.
 const AHEAD: usize = 6;
+/// A thread that waits takes up other work, on top of its own.
+pub const STACK: usize = 64 << 20;
 /// What was not sent is tried again after this long.
 const PAUSE: Duration = Duration::from_secs(60);
 /// Images can enter the archive's list up to this many days late.
@@ -510,13 +513,23 @@ impl Survey {
     }
 
     fn one(&self, name: &str, job: &Job, say: Say) -> Result<PathBuf, Error> {
-        let get = |file: &str, crowded| {
-            let read = || open(&self.archive.get(file)?, crowded);
-            self.shelf.get(file, crowded, read)
-        };
         let path = self.pack(name);
+        let all = rayon::current_num_threads();
+        let share = (2 * all).div_ceil(self.together.max(1)).min(all);
         let work = || {
-            let pack = measure(job, self.model.as_ref(), &get, &|_| {})?;
+            // One more, as the one that asks for images waits for them.
+            let pool = ThreadPoolBuilder::new()
+                .num_threads(share + 1)
+                .stack_size(STACK);
+            let pool = pool.build().map_err(std::io::Error::other)?;
+            let get = |file: &str, crowded| {
+                let read = || {
+                    let file = self.archive.get(file)?;
+                    pool.install(|| open(&file, crowded))
+                };
+                self.shelf.get(file, crowded, read)
+            };
+            let pack = pool.install(|| measure(job, self.model.as_ref(), &get, &|_| {}))?;
             pack.write(&path).map(|()| pack.header)
         };
         // A panic in one image must not stop the survey.

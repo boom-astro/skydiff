@@ -302,6 +302,40 @@ fn a_part_and_single_precision_give_the_same_difference() {
     }
 }
 
+#[test]
+fn the_number_of_threads_changes_no_bit() {
+    let mut random = Random(1414213562373095);
+    let stars = random_stars(60, &mut random);
+    let images = [1.5, 1.3].map(|sigma| Image::new(&stars, sigma, 1.0, &mut random));
+    let model = Model {
+        half_width: 1,
+        kernel: Basis::Polynomial { degree: 1 },
+        scaling: Scaling::Constant,
+        background: None,
+        regularization: None,
+    };
+    let run = |threads: usize| {
+        let pool = rayon::ThreadPoolBuilder::new().num_threads(threads);
+        pool.build().unwrap().install(|| {
+            let d = subtract_pair(
+                &model,
+                &images[0].exposure(),
+                &images[1].exposure(),
+                None,
+                Interpolation::Bilinear,
+                Some(&Changes::default()),
+            )
+            .unwrap();
+            let bits = d.image.iter().chain(&d.variance).map(|v| v.to_bits());
+            bits.collect::<Vec<_>>()
+        })
+    };
+    let one = run(1);
+    for threads in [2, 3, 7, 16] {
+        assert!(one == run(threads), "{threads} threads");
+    }
+}
+
 /// Supernovae in many of the galaxies that the kernel is fitted to.
 #[test]
 fn a_repeated_fit_leaves_transients_their_light() {

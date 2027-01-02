@@ -14,6 +14,9 @@ use crate::fourier::{Fft2, Spectrum, Work, even_fast_size};
 const CACHED: usize = 640 * 640;
 /// The extra cost of a transform that does.
 const UNCACHED_COST: f64 = 1.3;
+/// Threads that the blocks are chosen for. The true number would change their size,
+/// and with it the rounding of the result.
+const THREADS: usize = 8;
 
 pub(crate) struct Blocks {
     shape: [usize; 2],
@@ -28,7 +31,6 @@ impl Blocks {
     /// For filters that reach `reach` pixels from their centre, on images that
     /// count as zero beyond their edges.
     pub fn new(shape: [usize; 2], reach: usize) -> Self {
-        let threads = rayon::current_num_threads();
         let radix_penalty = |n: usize| {
             if n.is_power_of_two() {
                 1.0
@@ -42,7 +44,7 @@ impl Blocks {
             let pixels = grid[0] * grid[1];
             let slow = if pixels > CACHED { UNCACHED_COST } else { 1.0 };
             let radix = radix_penalty(grid[0]) * radix_penalty(grid[1]);
-            blocks.div_ceil(threads) as f64 * pixels as f64 * (pixels as f64).log2() * slow * radix
+            blocks.div_ceil(THREADS) as f64 * pixels as f64 * (pixels as f64).log2() * slow * radix
         };
         let whole = shape.map(|n| even_fast_size(n + reach));
         let mut best = (cost(whole, 1), whole, shape, 0);

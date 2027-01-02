@@ -59,7 +59,7 @@ makes alerts for each image that the archive gets from that date on, until it is
 - Over all 78 combinations of 29 programs and their filters, the median is 2.5 false detections per image, and the most is 127, toward the Galactic center.
 - Shares count places that no reference covers as not found.
 - What is left of the light of a bright star or galaxy is about 2–4% of it, and its error says so. A new source on a bright nucleus has to be brighter than that.
-- On an AMD EPYC 7763 with 8 threads per image, a full `4088 × 4088` Roman SCA takes **11–20 s** in sparse fields, **35 s** in the Galactic Bulge, and **49 s** in the LMC, using about 3–4 GB of memory (see [Benchmarks](../docs/benchmarks.md)).
+- On an AMD EPYC 7763 with 8 threads per image, a full `4088 × 4088` Roman SCA takes **12–27 s** in sparse fields, **35 s** in the Galactic Bulge, and **75 s** in the LMC, using 2–4 GB of memory (see [Benchmarks](../docs/benchmarks.md)).
 
 ## One step at a time
 

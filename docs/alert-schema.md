@@ -63,7 +63,7 @@ Bytes 5..     : Raw Avro datum (no embedded schema header)
 - **Fluxes**: All fluxes (`psfFlux`, `apFlux`, `refFlux`, `diaForcedSource.psfFlux`) are in **nanojanskys** (AB zero point = `31.4`).
 - **Total vs. difference flux**:
     - `psfFlux` is the **total flux of the object** relative to before its first detection (i.e., difference flux plus any flux the object contributed to the references, recovered via `.pack` reference weights).
-    - `refFlux` is the unrecovered difference flux alone.
+    - `refFlux` is the flux in the references without the object's own part.
     - `refMayContainObject` is `true` only when a reference is newer than the object's first detection *and* its contribution could not be recovered.
 - **Solar system candidates**: `isSSCandidate` is `true` when multiple exposures from the same night show consistent linear motion (RAPID sets this only for known cataloged objects).
 - **Shape & aperture metrics**: `sharpness`, `roundness1`, and `roundness2` follow DAOFIND (`FWHM = 2.0 px`); aperture flux uses a `3 px` diameter normalized to total PSF flux.

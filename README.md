@@ -178,7 +178,7 @@ let covered = d.covered.view();
 
 `cuda::Gpu::subtract_pair`, `cuda::Gpu::subtract_zogy`, and `skydiff-alerts`'s undersampled `Scene::new` run on an NVIDIA GPU when the feature `cuda` is enabled and `libsfft_cuda.so` is available (set `SKYDIFF_DEVICE=cpu` to force CPU in `skydiff-alerts`). The CUDA code is in [`cuda`](cuda), a library that is looked for when the program runs, so that one build serves machines with and without a GPU. `make -C cuda` builds it with the CUDA toolkit; give its path in `SFFT_CUDA_LIBRARY`. To use it, a machine needs only the NVIDIA driver.
 
-A DECam CCD (`4094 × 2046`, Lanczos-3 alignment + SFFT fit + change-rejected refit + decorrelation) takes **~0.03 s** on an NVIDIA A100 (4 workers), **0.11 s** on an A40 (4 workers), **0.43 s** on 16 AMD EPYC 7763 cores, or **1.93 s** on 1 EPYC core (~2 s per full 60-CCD exposure on 1 A100 or a 64-core CPU node). Full Roman `4088 × 4088` undersampled alert reduction takes **11–20 s** (sparse), **35 s** (Bulge), or **49 s** (LMC) per SCA on 8 EPYC threads. See [Benchmarks & Testing](docs/benchmarks.md) for all surveys.
+A DECam CCD (`4094 × 2046`, Lanczos-3 alignment + SFFT fit + change-rejected refit + decorrelation) takes **0.05 s** on an NVIDIA A100 (4 workers), **0.12 s** on an A40 (4 workers), **1.2 s** on 16 AMD EPYC 7763 cores, or **2.4 s** on one (4.9 s for the 61 CCDs of an exposure on 64 cores). Alerts for a Roman detector (`4088 × 4088`) take **12–27 s** (sparse), **35 s** (bulge), or **75 s** (LMC) on 8 EPYC 7763 threads. See [Benchmarks & Testing](docs/benchmarks.md) for all surveys.
 
 ### From Python
 

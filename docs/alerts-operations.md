@@ -76,8 +76,8 @@ skydiff-alerts watch PROGRAM FOLDER \
 
 ## Resource Sizing & Parallelism
 
-- **Memory**: Each Roman `4088 × 4088` SCA `measure` job uses ~`3–4 GB` RAM peak (`2 GB` cached images + `Scene::new` working buffers).
-- **Threads**: One `measure` job scales well up to ~8–16 Rayon threads (`RAYON_NUM_THREADS=8`). On a 64-core node, running **8 workers × 8 threads** (`--together 8` or 8 independent processes with `RAYON_NUM_THREADS=8`) gives maximum throughput (~`26–46 s` per full 18-SCA sparse Roman exposure; ~`80–111 s` in crowded Bulge/LMC fields).
+- **Memory**: Each Roman `4088 × 4088` SCA `measure` job uses `2.3–4.3 GB` RAM peak.
+- **Threads**: One `measure` job scales well up to ~8–16 Rayon threads (`RAYON_NUM_THREADS=8`). On a 64-core node, the 18 detectors of an exposure at the same time, each a process with `RAYON_NUM_THREADS=8`, take `24–63 s` in sparse fields, `92 s` in the bulge and `176 s` in the LMC.
 - **Stack size**: `skydiff-alerts` runs inside a `64 MB` main thread stack (`STACK = 64 << 20`) to accommodate deep recursion/stack buffers.
 
 ---
@@ -95,7 +95,7 @@ Because `measure` jobs are completely independent, large backlogs can be fanned 
    ```
 2. Submit with [`alerts/osg/measure.sub`](https://github.com/boom-astro/skydiff/blob/main/alerts/osg/measure.sub) and [`alerts/osg/measure.sh`](https://github.com/boom-astro/skydiff/blob/main/alerts/osg/measure.sh):
     - Uses `/cvmfs/singularity.opensciencegrid.org/boom-astro/skydiff:latest` (synced from `ghcr.io/boom-astro/skydiff`).
-    - Requests `4` CPUs (`RAYON_NUM_THREADS=4`), `4 GB` RAM, `8 GB` scratch disk, downloads images from MAST inside the job, writes `packs/$(name).pack`, and removes scratch images on exit.
+    - Requests `4` CPUs (`RAYON_NUM_THREADS=4`), `5 GB` RAM, `8 GB` scratch disk, downloads images from MAST inside the job, writes `packs/$(name).pack`, and removes scratch images on exit.
     - Retries up to 3 times on transient archive/network failures (`max_retries = 3`).
 3. Link packs locally or sharded by sky region (`images` + `link --part N --within ...`), then emit alerts with `alerts`.
 

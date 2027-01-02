@@ -8,8 +8,8 @@
 |---|---|---|---|---|---|
 | **Roman WFI** | 18 × `4088 × 4088` SCAs (`0.11″/px`) | Yes (CPU & GPU) | Yes (`1024²` cutout) | **Yes** (`--telescope roman`, incl. `stack`) | `*_cal.asdf` (L2 ASDF + gWCS) |
 | **JWST NIRCam** | 10 detectors (`2048²` SW/LW) | Yes (CPU & GPU) | Yes (`2048²` cutout) | **Yes** (`--telescope jwst`, incl. `stack`) | `*_cal.fits` (MAST Level 2b FITS) |
-| **ZTF** | 64 × `3072 × 3072` quadrants (`1.01″/px`) | Yes (CPU & GPU) | Yes (`1024²` cutout) | **Yes** (`--telescope ztf`, incl. `stack`; reads a folder) | `*_sciimg.fits`, `*_refimg.fits` + `*_mskimg.fits` |
-| **DECam** | 60 × `4094 × 2046` CCDs (`0.26″/px`) | Yes (CPU & GPU) | Yes (`2048²` cutout) | **Yes** (`--telescope decam`, incl. `stack`; asks NOIRLab) | `*_ooi_*.fits.fz` + `*_ood_*.fits.fz` |
+| **ZTF** | 64 × `3072 × 3080` quadrants (`1.01″/px`) | Yes (CPU & GPU) | Yes (`1024²` cutout) | **Yes** (`--telescope ztf`, incl. `stack`; reads a folder) | `*_sciimg.fits`, `*_refimg.fits` + `*_mskimg.fits` |
+| **DECam** | 61 × `4094 × 2046` CCDs (`0.26″/px`) | Yes (CPU & GPU) | Yes (`2048²` cutout) | **Yes** (`--telescope decam`, incl. `stack`; asks NOIRLab) | `*_ooi_*.fits.fz` + `*_ood_*.fits.fz` |
 | **ATLAS** | `0.4°` PDS cutouts (`1.86″/px`) | Yes (CPU & GPU) | Yes (`1024²` cutout) | Subtraction core ready; no archive/model/schema adapter yet | PDS cutout FITS |
 
 ---

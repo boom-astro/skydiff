@@ -1,6 +1,6 @@
 # Alert Schema, Kafka Wire Format & BOOM Integration
 
-`skydiff-alerts` writes alerts in **RAPID v00.10 Avro format** ([`alerts/schema/`](https://github.com/boom-astro/skydiff/tree/main/alerts/schema)) so any broker or downstream consumer that parses RAPID alerts can ingest them directly. [BOOM](https://github.com/boom-astro/boom) reads those of single Roman and JWST images, not yet those of ZTF or of stacks.
+`skydiff-alerts` writes alerts in **RAPID v00.10 Avro format** ([`alerts/schema/`](https://github.com/boom-astro/skydiff/tree/main/alerts/schema)) so any broker or downstream consumer that parses RAPID alerts can ingest them directly. [BOOM](https://github.com/boom-astro/boom) reads those of all four telescopes, of single images and of stacks, since version 1.35.0.
 
 ---
 

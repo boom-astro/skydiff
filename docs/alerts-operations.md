@@ -139,9 +139,9 @@ skydiff-alerts fakes images/NAME_cal.asdf 300 --stars > star_fakes.json
 # 2. Measure without scoring
 skydiff-alerts measure jobs/NAME.json packs/NAME.pack --model none
 
-# 3. Train 400-tree GBDT + 3x63x63 cutout CNN (holding out detectors 7 and 9 for test)
+# 3. Train 400-tree GBDT + 3x63x63 cutout CNN (holding out the detectors that the bundled model has not seen)
 python alerts/model/train.py jobs packs model/custom.json \
-  --stars star-jobs star-packs --variables variables.txt --test 7,9
+  --stars star-jobs star-packs --variables variables.txt --test 7,9,10,11,18
 ```
 
 This produces `model/custom.json` (trees + threshold + feature list) and `model/custom.net` (quantized `i16` CNN weights). Pass `--model model/custom.json` to `measure`, `batch`, or `score` to deploy it.

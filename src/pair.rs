@@ -921,7 +921,7 @@ fn brightness_ratio<P: Pixel>(
     sources: [ArrayView2<bool>; 2],
 ) -> f64 {
     let (ny, nx) = images[0].dim();
-    let (l0, l1) = (0..ny)
+    let rows: Vec<_> = (0..ny)
         .into_par_iter()
         .map(|y| {
             let s0 = sources[0].row(y);
@@ -939,7 +939,11 @@ fn brightness_ratio<P: Pixel>(
             }
             (a, b)
         })
-        .reduce(|| (0.0, 0.0), |(a0, b0), (a1, b1)| (a0 + a1, b0 + b1));
+        .collect();
+    // In the order of the rows, so that it rounds in the same way each time.
+    let (l0, l1) = rows
+        .iter()
+        .fold((0.0, 0.0), |(a, b), row| (a + row.0, b + row.1));
     if l0 > 0.0 && l1 > 0.0 { l0 / l1 } else { 1.0 }
 }
 

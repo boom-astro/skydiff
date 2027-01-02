@@ -8,8 +8,8 @@ use std::time::Instant;
 
 use alerts::{
     Archive, Area, Boom, Cell, Drift, Error, FEW, Job, Known, Model, Pack, Packed, Packets, RULE,
-    Rules, Shelf, Stacks, Store, Stored, Survey, Telescope, Topic, append, cells, choose, drift,
-    measure, open, plan, proposal, read, send, send_each, stack_of, together, vary,
+    Rules, STACK, Shelf, Stacks, Store, Stored, Survey, Telescope, Topic, append, cells, choose,
+    drift, measure, open, plan, proposal, read, send, send_each, stack_of, together, vary,
 };
 use phot::parse_mjd;
 use rayon::prelude::*;
@@ -99,12 +99,10 @@ and to look at the results:
 const LEAST: f64 = 0.02;
 /// Images measured before those that take too much space are removed.
 const AT_ONCE: usize = 54;
-const STACK: usize = 64 << 20;
 
 fn main() -> ExitCode {
     let arguments: Vec<String> = std::env::args().skip(1).collect();
     let arguments: Vec<&str> = arguments.iter().map(String::as_str).collect();
-    // A thread that waits takes up the work of other images, on top of its own.
     let threads = rayon::ThreadPoolBuilder::new().stack_size(STACK);
     threads.build_global().expect("no thread runs yet");
     match run(&arguments) {
